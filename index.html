@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#12141C">
+<title>The Japan Line — Trip Itinerary</title>
+<style>
+  :root{
+    --ink:#12141C;
+    --card:#1B1E29;
+    --card-hi:#22263400;
+    --line:#3A3F52;
+    --text:#F2EFE6;
+    --text-muted:#9A9DAE;
+    --kyoto:#E0503D;
+    --kyoto-dim:#5A2E28;
+    --osaka:#F0468C;
+    --osaka-dim:#5A2640;
+    --tokyo:#4C8CFF;
+    --tokyo-dim:#25335C;
+    --transit:#7A7E8E;
+    --walkin:#5FC98D;
+    --book:#F2B84B;
+    --urgent:#FF6B6B;
+    --permit:#B58CE0;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 600px at 10% -10%, #1a1e2c 0%, transparent 60%),
+      radial-gradient(1200px 700px at 90% 0%, #1c1424 0%, transparent 55%),
+      var(--ink);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    font-size:15.5px;
+    padding-left:env(safe-area-inset-left);
+    padding-right:env(safe-area-inset-right);
+    padding-bottom:env(safe-area-inset-bottom);
+    overflow-x:hidden;
+  }
+  a, button{touch-action:manipulation;}
+  .display{
+    font-family:"Arial Narrow","Helvetica Neue Condensed","Helvetica Neue",Arial,sans-serif;
+    font-weight:800;
+    letter-spacing:0.02em;
+    text-transform:uppercase;
+  }
+  .mono{
+    font-family:"SF Mono","Roboto Mono","JetBrains Mono",Consolas,"Courier New",monospace;
+  }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    padding:calc(40px + env(safe-area-inset-top)) 20px 28px;
+    max-width:980px;
+    margin:0 auto;
+    border-bottom:1px solid var(--line);
+  }
+  .hero .kicker{
+    font-size:12px;
+    letter-spacing:0.25em;
+    color:var(--text-muted);
+    margin-bottom:10px;
+  }
+  .hero h1{
+    font-size:clamp(34px,7vw,64px);
+    line-height:0.95;
+    margin:0 0 14px;
+  }
+  .hero h1 .accent{color:var(--kyoto);}
+  .hero p.sub{
+    color:var(--text-muted);
+    font-size:15px;
+    max-width:640px;
+    margin:0 0 22px;
+    line-height:1.5;
+  }
+  .route-strip{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-family:"SF Mono","Roboto Mono",monospace;
+    font-size:13px;
+    letter-spacing:0.08em;
+    color:var(--text-muted);
+    flex-wrap:wrap;
+  }
+  .route-strip .stop{
+    display:flex;align-items:center;gap:6px;
+    padding:4px 10px;
+    border:1px solid var(--line);
+    border-radius:999px;
+  }
+  .route-strip .dot{width:8px;height:8px;border-radius:50%;}
+  .dot.kyoto{background:var(--kyoto);}
+  .dot.osaka{background:var(--osaka);}
+  .dot.tokyo{background:var(--tokyo);}
+  .route-strip .arrow{color:var(--line);}
+
+  /* ---------- Warning banner ---------- */
+  .warning{
+    max-width:980px;
+    margin:22px auto 0;
+    padding:16px 18px;
+    background:linear-gradient(90deg,rgba(255,107,107,0.14),rgba(255,107,107,0.03));
+    border:1px solid rgba(255,107,107,0.4);
+    border-radius:10px;
+    font-size:14px;
+    line-height:1.55;
+  }
+  .warning b{color:var(--urgent);}
+
+  /* ---------- Legend ---------- */
+  .legend{
+    max-width:980px;
+    margin:18px auto 0;
+    padding:14px 18px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px 22px;
+    align-items:center;
+    font-size:12px;
+    color:var(--text-muted);
+  }
+  .legend .chip{display:flex;align-items:center;gap:7px;}
+  .swatch{width:10px;height:10px;border-radius:3px;}
+  .swatch.walkin{background:var(--walkin);}
+  .swatch.book{background:var(--book);}
+  .swatch.urgent{background:var(--urgent);}
+  .swatch.permit{background:var(--permit);}
+
+  /* ---------- Jump nav ---------- */
+  .jumpnav{
+    position:-webkit-sticky;position:sticky;top:0;z-index:50;
+    background:rgba(18,20,28,0.92);
+    -webkit-backdrop-filter:blur(6px);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+    padding:calc(10px + env(safe-area-inset-top)) 20px 10px;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    white-space:nowrap;
+    scrollbar-width:none;
+  }
+  .jumpnav::-webkit-scrollbar{display:none;}
+  .jumpnav a{
+    display:inline-flex;
+    align-items:center;
+    font-family:"SF Mono","Roboto Mono",monospace;
+    font-size:11.5px;
+    letter-spacing:0.05em;
+    color:var(--text-muted);
+    text-decoration:none;
+    padding:9px 13px;
+    min-height:36px;
+    margin-right:6px;
+    border-radius:999px;
+    border:1px solid var(--line);
+  }
+  .jumpnav a:hover, .jumpnav a:active{color:var(--text);border-color:var(--text-muted);}
+
+  /* ---------- Timeline ---------- */
+  .timeline{
+    max-width:980px;
+    margin:0 auto;
+    padding:30px 20px 100px;
+    position:relative;
+  }
+  .day{
+    display:grid;
+    grid-template-columns:52px 1fr;
+    gap:0 18px;
+    position:relative;
+    padding-bottom:44px;
+  }
+  .day:last-child{padding-bottom:0;}
+  .rail-col{
+    position:relative;
+    display:flex;
+    justify-content:center;
+  }
+  .rail-col .track{
+    position:absolute;
+    top:0;bottom:-44px;
+    width:3px;
+    background:var(--line);
+    left:50%;
+    transform:translateX(-50%);
+  }
+  .day:last-child .rail-col .track{display:none;}
+  .marker{
+    width:34px;height:34px;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-family:"SF Mono","Roboto Mono",monospace;
+    font-size:12px;font-weight:700;
+    border:3px solid var(--ink);
+    z-index:2;
+    color:var(--ink);
+  }
+  .marker.kyoto{background:var(--kyoto);}
+  .marker.osaka{background:var(--osaka);}
+  .marker.tokyo{background:var(--tokyo);}
+  .marker.transit{background:var(--transit);}
+
+  .day-content{padding-top:2px;}
+  .day-head{
+    display:flex;
+    align-items:baseline;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom:10px;
+  }
+  .day-date{
+    font-size:22px;
+    margin:0;
+  }
+  .city-badge{
+    font-family:"SF Mono","Roboto Mono",monospace;
+    font-size:11px;
+    letter-spacing:0.1em;
+    padding:3px 9px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    color:var(--text-muted);
+  }
+  .city-badge.kyoto{color:var(--kyoto);border-color:var(--kyoto-dim);}
+  .city-badge.osaka{color:var(--osaka);border-color:var(--osaka-dim);}
+  .city-badge.tokyo{color:var(--tokyo);border-color:var(--tokyo-dim);}
+
+  .planned{
+    border-left:2px solid var(--line);
+    padding-left:14px;
+    margin-bottom:18px;
+  }
+  .planned-item{
+    font-size:14px;
+    line-height:1.55;
+    margin-bottom:16px;
+    color:var(--text-muted);
+  }
+  .planned-item:last-child{margin-bottom:0;}
+  .planned-item .pbody{display:block;}
+  .planned-item .ptitle{display:block;color:var(--text);font-weight:700;margin-bottom:3px;}
+  .planned-item .pdetail{display:block;color:var(--text-muted);}
+
+  .free-note{
+    font-size:13px;
+    color:var(--text-muted);
+    font-style:italic;
+    margin-bottom:14px;
+  }
+
+  .options-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+  }
+  @media(max-width:640px){
+    .options-grid{grid-template-columns:1fr;}
+    .day{grid-template-columns:36px 1fr;gap:0 12px;}
+    .marker{width:26px;height:26px;font-size:10px;}
+  }
+
+  .option-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:16px;
+    display:flex;
+    flex-direction:column;
+    gap:9px;
+    position:relative;
+  }
+  .option-top{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+  }
+  .option-label{
+    font-family:"SF Mono","Roboto Mono",monospace;
+    font-weight:800;
+    font-size:13px;
+    width:24px;height:24px;
+    border-radius:6px;
+    background:var(--line);
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+  }
+  .option-name{
+    font-size:15.5px;
+    font-weight:700;
+    line-height:1.3;
+    margin:0;
+  }
+  .option-desc{
+    font-size:13px;
+    color:var(--text-muted);
+    line-height:1.5;
+    margin:0;
+  }
+  .option-hours{
+    font-family:"SF Mono","Roboto Mono",monospace;
+    font-size:11.5px;
+    color:var(--text-muted);
+    line-height:1.5;
+    margin:0;
+  }
+  .option-hours .hlabel{
+    color:var(--text);
+    font-weight:700;
+    letter-spacing:0.06em;
+    margin-right:6px;
+  }
+  .option-meta{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    align-items:center;
+    margin-top:2px;
+  }
+  .status-chip{
+    font-family:"SF Mono","Roboto Mono",monospace;
+    font-size:10px;
+    letter-spacing:0.05em;
+    padding:3px 8px;
+    border-radius:999px;
+    font-weight:700;
+  }
+  .status-chip.walkin{background:rgba(95,201,141,0.15);color:var(--walkin);}
+  .status-chip.book{background:rgba(242,184,75,0.15);color:var(--book);}
+  .status-chip.urgent{background:rgba(255,107,107,0.15);color:var(--urgent);}
+  .status-chip.permit{background:rgba(181,140,224,0.15);color:var(--permit);}
+  .distance{
+    font-size:12px;
+    color:var(--text-muted);
+  }
+  .option-footer{
+    margin-top:auto;
+    padding-top:8px;
+  }
+  .navigate-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    font-family:"SF Mono","Roboto Mono",monospace;
+    font-size:12.5px;
+    letter-spacing:0.04em;
+    color:var(--ink);
+    background:var(--text);
+    text-decoration:none;
+    padding:11px 16px;
+    min-height:44px;
+    width:100%;
+    border-radius:9px;
+    font-weight:700;
+    transition:opacity .15s ease, transform .1s ease;
+  }
+  .navigate-btn:hover{opacity:0.85;}
+  .navigate-btn:active{opacity:0.7;transform:scale(0.98);}
+  .navigate-btn svg{width:14px;height:14px;flex-shrink:0;}
+
+  .planned-nav{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    font-family:"SF Mono","Roboto Mono",monospace;
+    font-size:10.5px;
+    letter-spacing:0.04em;
+    color:var(--text);
+    text-decoration:none;
+    padding:7px 11px;
+    min-height:32px;
+    margin-top:6px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    background:rgba(242,239,230,0.04);
+    transition:opacity .15s ease;
+  }
+  .planned-nav:active{opacity:0.6;}
+  .planned-nav svg{width:11px;height:11px;flex-shrink:0;}
+
+  footer{
+    text-align:center;
+    color:var(--text-muted);
+    font-size:12px;
+    padding:30px 20px 50px;
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="kicker mono">FRI JUL 10 → SUN JUL 19, 2026 · KINSLEY PAYNE · CURTIS FREEMAN · ALEXANDER PAYNE · MILLER PAYNE · PARKER FREEMAN</div>
+  <h1 class="display">THE JAPAN <span class="accent">LINE</span></h1>
+  <p class="sub">Every planned stop on your itinerary, plus lettered options for every open block of time — what to book ahead, what to just walk into, and a one-tap route to each one.</p>
+  <div class="route-strip">
+    <span class="stop"><span class="dot kyoto"></span>KYOTO</span>
+    <span class="arrow">→</span>
+    <span class="stop"><span class="dot osaka"></span>OSAKA</span>
+    <span class="arrow">→</span>
+    <span class="stop"><span class="dot tokyo"></span>TOKYO</span>
+  </div>
+</div>
+
+
+<div class="legend">
+  <span class="chip"><span class="swatch walkin"></span>Walk-in, no booking needed</span>
+  <span class="chip"><span class="swatch book"></span>Book ahead</span>
+  <span class="chip"><span class="swatch urgent"></span>Book tonight — sells out</span>
+  <span class="chip"><span class="swatch permit"></span>Special requirement</span>
+</div>
+
+<nav class="jumpnav" id="jumpnav"></nav>
+
+<div class="timeline" id="timeline"></div>
+
+<footer>Tap any "Navigate" button to open the exact location in Google Maps.</footer>
+
+<script>
+const NAV_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>';
+
+function mapsLink(name, address, placeId){
+  const q = encodeURIComponent(name + ", " + address);
+  return "https://www.google.com/maps/search/?api=1&query=" + q + "&query_place_id=" + placeId;
+}
+
+const DAYS = [
+{
+  id:1, date:"Fri · Jul 10", city:"transit", cityLabel:"In Transit",
+  planned:[
+    {time:"11:15 AM", title:"Depart Atlanta (ATL)", detail:"Delta DL295, record locator HV2GZE. Nonstop to Tokyo Haneda (HND) · 14 hr flight · arrives 2:15 PM the next day (Jul 11) local time. Group of 5 traveling together.", address:"6000 N Terminal Pkwy Ste 4000, Atlanta, GA 30320, USA", placeId:"ChIJAVkD4S_99IgRSLCSGO-jF0E"}
+  ],
+  freeNote:"No open time today — enjoy the flight.",
+  options:[]
+},
+{
+  id:2, date:"Sat · Jul 11", city:"kyoto", cityLabel:"Kyoto",
+  planned:[
+    {time:"—", title:"Arrival transfer", detail:"ROLZO private transfer from Haneda straight to the Hyatt in Kyoto (~2.5 hr drive). Your driver will text ahead and be waiting in the Arrivals Hall — look for your name. Cancellation policy is 4 hours prior to service, in case flight timing shifts.", address:"Hanedakuko, Ota City, Tokyo 144-0041, Japan", placeId:"ChIJ45IxpAtkGGAR3_hG0anDMg0"},
+    {time:"3:00 PM", title:"Check in — Hyatt Regency Kyoto", detail:"3 nights, Higashiyama-ku. Ten minutes from Gion and the Kyoto National Museum, right next to Sanjusangendo Temple. Rooms hold a mix of king and twin configurations for the group. Paid in full — nothing to settle at checkout. Checkout is Jul 14 at 12:00 PM.", address:"644-2 Sanjusangendomawari, Higashiyama Ward, Kyoto, 605-0941, Japan", placeId:"ChIJ_yycHcsIAWARO8pU_wZq320"}
+  ],
+  freeNote:"Open from check-in onward.",
+  options:[
+    {label:"A", name:"Gion Evening Stroll", address:"Gion, Higashiyama Ward, Kyoto, Japan", placeId:"ChIJZ3vGwcMIAWARtO-YE6oEyw0", desc:"Best chance of spotting geiko/maiko heading to evening appointments. Free, no booking.", status:"walkin", distance:"~15 min taxi or 25 min walk from the Hyatt"},
+    {label:"B", name:"Pontocho Alley Dinner", address:"Kashiwayacho, Nakagyo Ward, Kyoto, 604-8014, Japan", placeId:"ChIJP2DblBgJAWARAgLlF0vWT6o", desc:"Narrow, lantern-lit dining alley along the river. Comes alive after dark — izakaya to kaiseki.", status:"walkin", distance:"~15 min taxi, same area as Gion"},
+    {label:"C", name:"Yasaka Shrine at Dusk", address:"625 Gionmachi Kitagawa, Higashiyama Ward, Kyoto, 605-0073, Japan", placeId:"ChIJqewQoHkIAWAR6RokWp3Iesc", desc:"Free entry. The lanterns light up together after sunset — an easy stop between Gion and dinner.", hours:"Open 24/7", status:"walkin", distance:"~15 min taxi, adjoins Gion"},
+    {label:"D", name:"Samurai & Ninja Museum — Sword Class", address:"109 Horinouecho, Nakagyo Ward, Kyoto, 604-8117, Japan", placeId:"ChIJlw9RTjUJAWARdy4b2T6Zt-M", desc:"Hands-on katana lesson, shuriken throwing, and a real sword collection. Genuinely fun for the guys, not just a kids' stop.", hours:"Open to 7:30pm", status:"book", distance:"~15 min taxi, near Nishiki Market"},
+    {label:"E", name:"teamLab Biovortex Kyoto", address:"21-5 Higashikujo Higashiiwamotocho, Minami Ward, Kyoto, 601-8006, Japan", placeId:"ChIJUW4XawAJAWARO8Dp88_nego", desc:"Kyoto's newest immersive digital art museum — bigger and less crowded than the Tokyo teamLab spaces.", hours:"Open to 9pm", status:"book", distance:"~10-15 min taxi, near Kyoto Station"},
+    {label:"F", name:"Sanjusangendo Temple", address:"657 Sanjusangendomawari, Higashiyama Ward, Kyoto, 605-0941, Japan", placeId:"ChIJs4Cbj8oIAWARiBZl2-sBK6o", desc:"1,001 life-sized golden Kannon statues in a single wooden hall — genuinely one of Kyoto's most striking sights, and literally next door to the Hyatt.", hours:"8:30am–5pm — head straight over after check-in to catch it", status:"walkin", distance:"Walking distance from the Hyatt"},
+    {label:"G", name:"Kodai-ji Temple", address:"Shimokawaracho 526, Higashiyama Ward, Kyoto, 605-0825, Japan", placeId:"ChIJuU17z9oIAWARgMhsX3kqUSQ", desc:"A quieter alternative to Arashiyama's bamboo grove, with its own hillside bamboo path and teahouses.", hours:"9am–5pm — tight after a 3pm check-in, but doable if you head over right away", status:"walkin", distance:"~15 min taxi, near Yasaka/Gion"},
+    {label:"H", name:"Nijo Castle", address:"541 Nijojocho, Nakagyo Ward, Kyoto, 604-8301, Japan", placeId:"ChIJC5srCtQHAWARLy9qkFmHaxA", desc:"Tokugawa shogun's castle with the famous \"nightingale floors\" that chirp underfoot to foil assassins, plus a gold-leafed gate.", hours:"8:45am–5pm, last entry 4pm — doesn't realistically fit a 3pm arrival; here for reference in case plans shift", status:"walkin", distance:"~15 min taxi from the Hyatt"},
+  ]
+},
+{
+  id:3, date:"Sun · Jul 12", city:"kyoto", cityLabel:"Kyoto",
+  planned:[
+    {time:"9:00 AM", title:"Kyoto in a Day Tour", detail:"Private tour with Context Travel, 9am–5pm. Covers Kiyomizu-dera, Nishiki Market, Yasaka Shrine, the Golden Pavilion (Kinkaku-ji), and Ryoan-ji. Lunch and all entry fees are prepaid — flag any food allergies with the guide in advance. Your guide meets you in the hotel lobby. Confirmed by Context Travel, +1 267 477 7442 (SMS).", address:"644-2 Sanjusangendomawari, Higashiyama Ward, Kyoto, 605-0941, Japan", placeId:"ChIJ_yycHcsIAWARO8pU_wZq320"}
+  ],
+  freeNote:"Open from 5pm, when the tour ends.",
+  options:[
+    {label:"A", name:"Fushimi Inari Taisha at Night", address:"68 Fukakusa Yabunouchicho, Fushimi Ward, Kyoto, 612-0882, Japan", placeId:"ChIJIW0uPRUPAWAR6eI6dRzKGns", desc:"The famous vermilion torii-gate tunnels — free and far less crowded after dark. Not covered by today's tour, so it's the one worth carving out time for.", hours:"Open 24/7", status:"walkin", distance:"~10 min train or 15-20 min taxi from the Hyatt"},
+    {label:"B", name:"Pontocho Alley Dinner", address:"Kashiwayacho, Nakagyo Ward, Kyoto, 604-8014, Japan", placeId:"ChIJP2DblBgJAWARAgLlF0vWT6o", desc:"If you didn't make it Saturday — dinner in the lantern-lit alley along the river.", status:"walkin", distance:"~15 min taxi"},
+    {label:"C", name:"Samurai & Ninja Museum — Sword Class", address:"109 Horinouecho, Nakagyo Ward, Kyoto, 604-8117, Japan", placeId:"ChIJlw9RTjUJAWARdy4b2T6Zt-M", desc:"If you didn't get to it Saturday — hands-on katana and shuriken experience.", status:"book", distance:"~15 min taxi, near Nishiki Market"},
+    {label:"D", name:"Arashiyama Bamboo Grove + Togetsukyo Bridge", address:"1-5 Sagatenryuji Susukinobababcho, Ukyo Ward, Kyoto, 616-8384, Japan", placeId:"ChIJd2mRAFMHAWARPSiWJOj4FOw", desc:"The famous bamboo path and the bridge over the Katsura River — both outdoor and lovely at dusk.", hours:"Bamboo grove/bridge: always open. Monkey Park next door: 9am–4pm — the monkeys likely won't be an option at this hour", status:"walkin", distance:"~30-40 min taxi/train from the Hyatt"},
+    {label:"E", name:"Ginkaku-ji (Silver Pavilion) / Philosopher's Path", address:"2 Ginkakujicho, Sakyo Ward, Kyoto, 606-8402, Japan", placeId:"ChIJ4W9CCwUJAWARyauI6BzKiiU", desc:"A quieter, more understated counterpart to the Golden Pavilion, at the end of a canal-side walking path. The path itself is walkable anytime.", hours:"Temple 8:30am–5pm — entry unlikely once your day tour wraps", status:"walkin", distance:"~15-20 min taxi"},
+    {label:"F", name:"Heian Shrine + Shin-en Garden", address:"97 Okazaki Nishitennocho, Sakyo Ward, Kyoto, 606-8341, Japan", placeId:"ChIJjch8GOUIAWART0WX2JLZvnU", desc:"A huge vermilion shrine with a Meiji-era garden.", hours:"Shrine grounds 6am–5pm; the paid Shin-en Garden closes earlier — tight if you're arriving right at 5pm", status:"walkin", distance:"~15 min taxi"},
+    {label:"G", name:"To-ji Temple", address:"1 Kujocho, Minami Ward, Kyoto, 601-8473, Japan", placeId:"ChIJTar7hQQGAWAREHkXsNkt7tM", desc:"Japan's tallest five-story pagoda. Beautiful during night illumination events, but those typically only run in spring and autumn, not July.", hours:"8am–5pm — likely doesn't fit after your tour", status:"walkin", distance:"~15 min taxi, near Kyoto Station"},
+    {label:"H", name:"Otagi Nenbutsu-ji", address:"2-5 Sagatoriimoto Fukatanicho, Ukyo Ward, Kyoto, 616-8439, Japan", placeId:"ChIJi3CsmTmqAWAR0pV6QRGvt1c", desc:"1,200 individually-carved, moss-covered stone disciple statues, each with its own quirky expression. A daytime-only stop out in Arashiyama, so it doesn't fit your evening free time as scheduled.", hours:"9am–4pm, closed Wed & Sat", status:"walkin", distance:"~35-40 min taxi/train, far side of Arashiyama"},
+  ]
+},
+{
+  id:4, date:"Mon · Jul 13", city:"kyoto", cityLabel:"Kyoto",
+  planned:[
+    {time:"7:50 AM", title:"Full-Day Hiroshima Trip", detail:"Private tour with Context Travel, 7:50am–7:50pm (12 hrs — the longest day of the trip). Covers the Atomic Bomb Dome, Hiroshima Peace Memorial Museum, Itsukushima Shrine, and Miyajima Island. Round-trip Kyoto–Hiroshima train tickets, entrance fees, and local transport are prepaid; lunch is on you, so bring cash or a card. Meet your guide in the lobby of Hotel Granvia Kyoto (attached to Kyoto Station).", address:"JR Kyoto Station Central Entrance, Higashishiokojicho, Shimogyo Ward, Kyoto, 600-8216, Japan", placeId:"ChIJaVi89K4IAWAR4vsxLc_WnbM"}
+  ],
+  freeNote:"You're back around 7:50pm after your longest day — keep it light.",
+  options:[
+    {label:"A", name:"Dinner near Kyoto Station", address:"Higashishiokoji Kamadonocho, Shimogyo Ward, Kyoto, 600-8216, Japan", placeId:"ChIJ7wKLka4IAWARCByidG5EGrY", desc:"Easy, low-effort dinner before heading back to the hotel.", status:"walkin", distance:"Kyoto Station is a normal taxi ride from the Hyatt"},
+    {label:"B", name:"Quiet Evening at the Hotel", address:"644-2 Sanjusangendomawari, Higashiyama Ward, Kyoto, 605-0941, Japan", placeId:"ChIJ_yycHcsIAWARO8pU_wZq320", desc:"After a 12-hour day, sometimes the best plan is no plan.", status:"walkin", distance:"On-site"},
+    {label:"C", name:"Fushimi Inari, One More Time", address:"68 Fukakusa Yabunouchicho, Fushimi Ward, Kyoto, 612-0882, Japan", placeId:"ChIJIW0uPRUPAWAR6eI6dRzKGns", desc:"Open 24/7 if anyone still has energy for one more torii-gate walk.", status:"walkin", distance:"~15-20 min taxi"}
+  ]
+},
+{
+  id:5, date:"Tue · Jul 14", city:"osaka", cityLabel:"Osaka",
+  planned:[
+    {time:"9:00 AM", title:"Nara Day Trip", detail:"Private tour with Context Travel, 9am–2:30pm (5.5 hrs). The Kyoto→Nara train ticket and all venue/museum entry fees are prepaid. Bring your luggage — the guide helps store it in Nara and assists buying your onward ticket to Osaka (that one-way fare is on you, which also means you can stay in Nara longer if you want). Meet in the lobby of Hotel Granvia Kyoto, then walk to the platform together.", address:"JR Kyoto Station Central Entrance, Higashishiokojicho, Shimogyo Ward, Kyoto, 600-8216, Japan", placeId:"ChIJaVi89K4IAWAR4vsxLc_WnbM"},
+    {time:"3:00 PM", title:"Check in — InterContinental Osaka", detail:"1 night, Kita-Ku/Umeda district — connected to JR Umeda Station via raised walkway. Premium City View rooms for the group, rollaway added where needed. Amenities include a pool and kids' program. Paid in full. Checkout Jul 15 at 11:00 AM.", address:"3-3-60 Ofukacho, Kita Ward, Osaka, 530-0011, Japan", placeId:"ChIJ30LI_YvmAGARwsgnmlv_H_4"},
+    {time:"8:00 PM", title:"Osaka Sumo Experience", detail:"Live show and audience challenge with Japan Guide Star. Sumo Studio Osaka, 1st floor of the Hanazonocho AI Building, directly in front of Hanazonocho Station Exit 4 — look for staff wearing \"SUMOTORI\" shirts. Cancellation policy is 24 hours prior to the activity, so lock in your headcount early.", address:"1-5-1 Asahi, Nishinari Ward, Osaka, 557-0032, Japan", placeId:"ChIJCzfpxo_dAGARa0mWR3-n1IU"}
+  ],
+  freeNote:"Open roughly 3pm–7:30pm — leave a 30-min buffer to reach the Sumo show in Nishinari.",
+  options:[
+    {label:"A", name:"Dotonbori Canal Walk", address:"Dotonbori, Chuo Ward, Osaka, 542-0071, Japan", placeId:"ChIJg2DcJhXnAGARCbeAHoZrPeQ", desc:"The classic neon-sign, canal-side strip. Free to wander, always buzzing.", status:"walkin", distance:"~10-15 min taxi/subway from the hotel"},
+    {label:"B", name:"Round1 Stadium Sennichimae", address:"1-chome-3-1 Namba, Chuo Ward, Osaka, 542-0076, Japan", placeId:"ChIJqU3TtxTnAGARbMBactGzXDM", desc:"11 floors of arcade, bowling, batting cages, mechanical bull, and go-karts. Genuinely one of the best group activities in Osaka.", hours:"Open 24 hrs", status:"walkin", distance:"~15 min taxi/subway, same area as Dotonbori"},
+    {label:"C", name:"Namba Yasaka Shrine", address:"2-chome-9-19 Motomachi, Naniwa Ward, Osaka, 556-0016, Japan", placeId:"ChIJQVW9eXLnAGARn-pUdRl0w4A", desc:"A shrine built around a giant lion-head stage — one of the best photo stops in the city. 20-30 min visit.", status:"walkin", distance:"~15-20 min taxi"},
+    {label:"D", name:"Umeda Sky Building", address:"1-chome-1-88 Oyodonaka, Kita Ward, Osaka, 531-6023, Japan", placeId:"ChIJbyd0kIjmAGAR_crecCbjwlc", desc:"The Floating Garden Observatory — 360° views, great right after check-in before the golden-hour queue builds.", status:"walkin", distance:"~10 min, same Kita/Umeda district as the hotel"},
+    {label:"E", name:"Kuromon Ichiba Market", address:"2-21 Nipponbashi, Chuo Ward, Osaka, 542-0073, Japan", placeId:"ChIJXSJB5UHnAGARQcEjvngsHaw", desc:"Quick seafood and street-food bites if you want an early dinner before the Sumo show.", status:"walkin", distance:"~15 min taxi/subway"},
+    {label:"F", name:"Osaka Castle", address:"1-1 Osakajo, Chuo Ward, Osaka, 540-0002, Japan", placeId:"ChIJ_TooXM3gAGARQR6hXH3QAQ8", desc:"Multiple sources call this an actual must, not a skip — 360° views from the top and striking grounds. Doable if you head straight there after check-in; consider swapping out Umeda Sky Building for this if you only have time for one.", hours:"9am–6pm", status:"walkin", distance:"~20-25 min taxi from the hotel"},
+    {label:"G", name:"Shinsekai / Tsutenkaku Tower", address:"1-chome-18-6 Ebisuhigashi, Naniwa Ward, Osaka, 556-0002, Japan", placeId:"ChIJ_0Lgd2DnAGARV0X03lbPy-U", desc:"Retro-futuristic district built around this iconic tower — coin-op arcades, kushikatsu skewers, neon signs. A great evening fit.", hours:"9am–9:45pm", status:"walkin", distance:"~15 min taxi/subway from the hotel"},
+    {label:"H", name:"Den Den Town", address:"4-9 Nipponbashi, Naniwa Ward, Osaka, 556-0005, Japan", placeId:"ChIJv6w_-2fnAGARH2p9wbwos3c", desc:"Osaka's version of Akihabara — anime, retro games, gashapon machines. Go earlier in your window rather than after the Sumo show.", hours:"~11am–7pm (shop hours vary)", status:"walkin", distance:"~15 min taxi/subway, near Kuromon Market"},
+    {label:"I", name:"Osaka Tenmangu Shrine + Tenjinbashi-suji", address:"2-1-8 Tenjinbashi, Kita Ward, Osaka, 530-0041, Japan", placeId:"ChIJ7xwqpNvmAGARsm6fpyLvNaE", desc:"Japan's longest covered shopping arcade, with almost no tourists.", hours:"Shrine 9am–5pm — tight against a 3pm+ start; the arcade itself stays open later", status:"walkin", distance:"~20-25 min taxi north of the hotel"},
+    {label:"J", name:"Hozenji Yokocho", address:"1-1-17 Namba, Chuo Ward, Osaka, 542-0076, Japan", placeId:"ChIJY4ZQxRTnAGAR0mjfWQwO7ho", desc:"A tiny, lantern-lit alley just off Dotonbori with a moss-covered temple tucked inside — honestly at its best after dark.", hours:"No fixed hours", status:"walkin", distance:"~15 min taxi/subway, same area as Dotonbori"},
+    {label:"K", name:"Sumiyoshi Taisha", address:"2-9-89 Sumiyoshi, Sumiyoshi Ward, Osaka, 558-0045, Japan", placeId:"ChIJAQB8xrvnAGARgh8ATf4d9ac", desc:"Japan's oldest Shinto shrine, free and uncrowded, with a distinctive steep bridge.", hours:"6am–5pm — tight against a 3pm+ start, and it's further out", status:"walkin", distance:"~20-25 min taxi south of the hotel"},
+    {label:"L", name:"Abeno Harukas 300", address:"1-1-43 Abenosuji, Abeno Ward, Osaka, 545-6016, Japan", placeId:"ChIJ3eA7J_DdAGARil7_EwUaR_I", desc:"Observation deck near the top of Japan's tallest building — a strong alternative to Umeda Sky Building if you don't mind the trip south to Tennoji.", hours:"9am–10pm", status:"walkin", distance:"~25-30 min taxi south of the hotel"}
+  ]
+},
+{
+  id:6, date:"Wed · Jul 15", city:"tokyo", cityLabel:"Osaka → Tokyo",
+  planned:[
+    {time:"9:30 AM", title:"Osaka Food Tour", detail:"Private tour with Context Travel, 9:30am–12:30pm (3 hrs). Kuromon Market, Dotonbori, and a stop at a local Japanese restaurant — tasting fees are prepaid. Meet your guide at street level, Exit 10 of Nippombashi Metro Station (if coming by taxi, your guide waits at the same level).", address:"1-5 Nipponbashi, Chuo Ward, Osaka, 542-0073, Japan", placeId:"ChIJa6lKL0DnAGARIymf-LMc-Pk"},
+    {time:"—", title:"Shinkansen to Tokyo", detail:"Book this leg yourselves via smart-ex.jp — Brownell can't book it on your behalf. Nozomi trains run every 15–20 min from JR Osaka Station (~7 min walk from the InterContinental). The green car is worth the upgrade. If you're checking oversized luggage, reserve the last-row seats with the space behind them."},
+    {time:"—", title:"Check in — Kimpton Shinjuku Tokyo", detail:"4 nights, Nishi-Shinjuku. From Tokyo Station, a taxi from the Marunouchi or Yaesu exit runs ~25–35 min and ¥4,000–5,000 — just show the driver the hotel's Japanese address: キンプトン新宿東京, 東京都新宿区西新宿3丁目4-7. Rooms are split: one with Kinsley & Curtis, one with Parker, Miller & Alexander.", address:"3-4-7 Nishishinjuku, Shinjuku City, Tokyo 160-0023, Japan", placeId:"ChIJV2joV2ONGGAR2Dk9bw-zKJg"}
+  ],
+  freeNote:"Open after 12:30pm — exact window depends on your train time.",
+  options:[
+    {label:"A", name:"Umeda Sky Building (quick visit)", address:"1-chome-1-88 Oyodonaka, Kita Ward, Osaka, 531-6023, Japan", placeId:"ChIJbyd0kIjmAGAR_crecCbjwlc", desc:"If you have an hour before your train, one more look at the skyline.", status:"walkin", distance:"~10 min from the InterContinental"},
+    {label:"B", name:"Omoide Yokocho Dinner", address:"1 Chome-2 Nishishinjuku, Shinjuku City, Tokyo 160-0023, Japan", placeId:"ChIJP9eKBdeMGGAR0zzBXJNVj5A", desc:"Once you're settled in Tokyo — tiny yakitori alleys right by Shinjuku Station.", status:"walkin", distance:"~5-10 min walk from the Kimpton"},
+    {label:"C", name:"Golden Gai Bar-Hopping", address:"1-chome-1-6 Kabukicho, Shinjuku City, Tokyo 160-0021, Japan", placeId:"ChIJr7mGZdmMGGARjxoMFeHApXE", desc:"~200 tiny themed bars. Cover charge of ¥500-1,500 per bar is normal — cash only.", status:"walkin", distance:"~10 min walk from the Kimpton"},
+    {label:"D", name:"Ichiran Ramen, Shinjuku", address:"Peace Bldg. B1F, 3-chome-34-11 Shinjuku, Shinjuku City, Tokyo 160-0022, Japan", placeId:"ChIJ8QwFX9qMGGARVm0p0caIeTk", desc:"The famous solo-booth ramen chain, right by the station's east exit.", hours:"Open 24 hrs", status:"walkin", distance:"~5 min walk from the Kimpton"}
+  ]
+},
+{
+  id:7, date:"Thu · Jul 16", city:"tokyo", cityLabel:"Tokyo",
+  planned:[
+    {time:"2:00 PM", title:"Asakusa Tour", detail:"Private tour with Context Travel, 2–4pm. Edo-era history and Senso-ji Temple. The tour itself is prepaid, but keep a few small coins handy for nominal site entrance costs along the way. Meet your guide just inside the doors of the Asakusa Culture Tourist Information Center.", address:"2-18-9 Kaminarimon, Taito City, Tokyo 111-0034, Japan", placeId:"ChIJr2cNBsGOGGARSX3xfkspQHc"}
+  ],
+  freeNote:"Morning open, plus evening from 4pm once the tour ends.",
+  options:[
+    {label:"A", name:"Shinjuku Gyoen Gardens", address:"11 Naitomachi, Shinjuku City, Tokyo 160-0014, Japan", placeId:"ChIJPyOTG8KMGGARh_IXobWxHmo", desc:"Morning · Huge, calm gardens, ~¥500 entry.", hours:"Opens 9am", status:"walkin", distance:"~10 min walk from the Kimpton"},
+    {label:"B", name:"Meiji Jingu & Harajuku", address:"1-1 Yoyogikamizonocho, Shibuya, Tokyo 151-8557, Japan", placeId:"ChIJ5SZMmreMGGARcz8QSTiJyo8", desc:"Morning · Forested shrine (free) plus Takeshita Street shopping right next door.", status:"walkin", distance:"~10-15 min train"},
+    {label:"C", name:"Nintendo Tokyo & Pokemon Center", address:"Shibuya PARCO 6F, 15-1 Udagawacho, Shibuya, Tokyo 150-0042, Japan", placeId:"ChIJ7Su1FK6NGGARAr7UK5NjmMo", desc:"Morning · Two stores in one building — worth it even if you're not sure you're 'into' either.", status:"walkin", distance:"~15 min train (Shinjuku → Shibuya)"},
+    {label:"D", name:"GiGO Akihabara Arcade", address:"1-chome-11-11 Sotokanda, Chiyoda City, Tokyo 101-0021, Japan", placeId:"ChIJR-PMBx2MGGARPFrgtULaJB0", desc:"Evening · Multi-floor arcade with a dedicated retro-games floor. Akihabara is a short hop from Asakusa, so it pairs well right after the tour.", status:"walkin", distance:"~15-20 min train/taxi from Asakusa"},
+    {label:"E", name:"Omoide Yokocho", address:"1 Chome-2 Nishishinjuku, Shinjuku City, Tokyo 160-0023, Japan", placeId:"ChIJP9eKBdeMGGAR0zzBXJNVj5A", desc:"Evening · Yakitori alleys, back near the hotel.", status:"walkin", distance:"~5-10 min walk from the Kimpton"},
+    {label:"F", name:"Golden Gai", address:"1-chome-1-6 Kabukicho, Shinjuku City, Tokyo 160-0021, Japan", placeId:"ChIJr7mGZdmMGGARjxoMFeHApXE", desc:"Evening · Bar-hopping in the tiny alleys.", status:"walkin", distance:"~10 min walk from the Kimpton"},
+    {label:"G", name:"Ichiran Ramen, Shinjuku", address:"Peace Bldg. B1F, 3-chome-34-11 Shinjuku, Shinjuku City, Tokyo 160-0022, Japan", placeId:"ChIJ8QwFX9qMGGARVm0p0caIeTk", desc:"Evening · Solo-booth ramen if it's not on the books yet.", hours:"Open 24 hrs", status:"walkin", distance:"~5 min walk from the Kimpton"},
+    {label:"H", name:"Nezu Museum", address:"6-5-1 Minamiaoyama, Minato City, Tokyo 107-0062, Japan", placeId:"ChIJxU48-2OLGGARHMtB5RAhytA", desc:"Morning · Japanese and East Asian antiquities plus a genuinely beautiful garden with its own bamboo grove — pairs naturally with Meiji Jingu/Harajuku since it's a short walk from there.", hours:"10am–5pm, closed Mon", status:"walkin", distance:"~10-15 min walk from Harajuku/Meiji Jingu"},
+    {label:"I", name:"Samurai Restaurant", address:"1-7-7 Kabukicho, Shinjuku City, Tokyo 160-0021, Japan", placeId:"ChIJ9eLvweSNGGARpLA8HtSkuC0", desc:"Evening · The over-the-top successor to the old Robot Restaurant — samurai, dancers, and a genuinely high-energy stage show. Plays more as a late-afternoon show than a midnight one these days; some sources note an age restriction tied to its Kabukicho location, worth confirming when you book.", hours:"10:30am–6:10pm", status:"book", distance:"~10 min walk from the Kimpton"},
+    {label:"J", name:"GiGO Ikebukuro", address:"1-1-4 Higashiikebukuro, Toshima City, Tokyo 170-0013, Japan", placeId:"ChIJv1u2RTaNGGARgkVRbHtfJGQ", desc:"Evening · A different arcade neighborhood than Akihabara — Ikebukuro has the highest concentration of arcades in Tokyo, claw machines and all. Pick this or GiGO Akihabara rather than both in one evening.", status:"walkin", distance:"~20-25 min train from Shinjuku"}
+  ]
+},
+{
+  id:8, date:"Fri · Jul 17", city:"tokyo", cityLabel:"Tokyo",
+  planned:[
+    {time:"Evening", title:"Baseball Game", detail:"Tokyo — venue and exact start time still TBD (most likely Tokyo Dome for the Yomiuri Giants, or Jingu Stadium for the Yakult Swallows). Once it's confirmed, the travel route from wherever you spend the day changes quite a bit — happy to map the exact route and a Navigate button once you know."}
+  ],
+  freeNote:"The whole day is open until the game — this is the big one.",
+  options:[
+    {label:"A", name:"Round1 Stadium — Odaiba", address:"DiverCity Tokyo Plaza 6F, 1-1-10 Aomi, Koto City, Tokyo 135-0064, Japan", placeId:"ChIJS1Sp2fmJGGARowlHP9l5X44", desc:"Same building as Gundam Base — arcade, batting cages, bowling, mechanical bull. Easy to combine into one Odaiba afternoon.", status:"walkin", distance:"~30-35 min from Shinjuku"},
+    {label:"B", name:"Tokyo Joypolis", address:"DECKS Tokyo Beach 3F-5F, 1-6-1 Daiba, Minato City, Tokyo 135-0091, Japan", placeId:"ChIJuTdPXvaJGGARJhT_Ai6urFQ", desc:"SEGA's indoor VR/arcade theme park — also in Odaiba, a short walk from DiverCity. Good backup if it's hot or rainy.", status:"walkin", distance:"~30-35 min from Shinjuku, ~10 min walk from DiverCity"},
+    {label:"C", name:"Shibuya Sky", address:"Shibuya Scramble Square, 2-24-12 Shibuya, Shibuya City, Tokyo 150-6145, Japan", placeId:"ChIJ4Rr2JWiLGGARcyRSHuZ-9G8", desc:"Open-air observation deck. Sunset slots are almost certainly gone by now, but daytime slots may still be bookable — worth checking tonight.", status:"urgent", distance:"~15 min via Yamanote Line from Shinjuku"},
+    {label:"D", name:"Tsukiji Outer Market Breakfast", address:"4-16 Tsukiji, Chuo City, Tokyo 104-0045, Japan", placeId:"ChIJW2cLzSGLGGARXAKXv6EkbqI", desc:"Fresh sushi and seafood breakfast — go before 9am, it gets packed fast.", status:"walkin", distance:"~20 min taxi/train from Shinjuku"},
+    {label:"E", name:"Ryogoku Sumo Stable Morning Practice", address:"1-3-20 Yokoami, Sumida City, Tokyo 130-0015, Japan", placeId:"ChIJcT75sEqJGGARo4DjAx2dCOM", desc:"Watch active sumo wrestlers train up close at a real stable — a rare, quiet, intense experience, and a good complement to the Osaka Sumo show you've already got booked. Needs advance booking through a tour operator; best done first thing this morning since you have the whole day open.", hours:"Starts ~7:30-8:30am", status:"book", distance:"~25 min from Shinjuku, meet at JR Ryogoku Station East Exit"},
+    {label:"F", name:"Yanaka Ginza", address:"3-13-1 Yanaka, Taito City, Tokyo 110-0001, Japan", placeId:"ChIJPYwFnNGNGGARYEeXwiYQPe8", desc:"Old Tokyo shopping street that survived WWII largely intact — cat statues, local snack stalls, none of the crowds of Shibuya/Shinjuku. Best in the morning.", status:"walkin", distance:"~30 min from Shinjuku"},
+    {label:"G", name:"Shimokitazawa", address:"2-24-2 Kitazawa, Setagaya City, Tokyo 155-0031, Japan", placeId:"ChIJM2EpmmvzGGARXV5tNZ86xGY", desc:"Vintage shops, indie cafes, and live-music bars in a genuinely laid-back neighborhood — a different side of Tokyo than the neon districts. The vibe shifts noticeably after 6pm if you want a second look in the evening.", status:"walkin", distance:"~20 min from Shinjuku"},
+    {label:"H", name:"Ramen Jiro Mita Honten", address:"2-16-4 Mita, Minato City, Tokyo 108-0073, Japan", placeId:"ChIJ0SKw-q-LGGARHKTdmIsKGqs", desc:"Legendary, cult-favorite ramen with portions that regularly defeat grown adults — a rite of passage for the group. Expect a line and no English menu (garlic: yes or no is about the extent of the ordering).", hours:"8am–8pm, closed Sun", status:"walkin", distance:"~25-30 min from Shinjuku"}
+  ]
+},
+{
+  id:9, date:"Sat · Jul 18", city:"tokyo", cityLabel:"Tokyo",
+  planned:[
+    {time:"8:00 AM", title:"Hakone Day Trip", detail:"Private tour with Context Travel, 8am–6pm (10 hrs). Lake Ashi, the Hakone Ropeway, Owakudani, and Mount Fuji views. Your round-trip Tokyo–Odawara Shinkansen tickets and the Hakone Free Pass (covers local transport in the area) are prepaid — lunch is not included, so bring some cash. Meet your guide outside the main entrance of the Kitte department store, right by Tokyo Station — be on time so the group doesn't miss the train platform.", address:"2-7-2 Marunouchi, Chiyoda City, Tokyo 100-0005, Japan", placeId:"ChIJdUbpSvqLGGARCmbc6R7hZJ8"}
+  ],
+  freeNote:"You're back around 6pm — a lighter evening after a long day.",
+  options:[
+    {label:"A", name:"Casual Shinjuku Dinner", address:"3-chome-38-1 Shinjuku, Shinjuku City, Tokyo 160-0022, Japan", placeId:"ChIJH7qx1tCMGGAR1f2s7PGhMhw", desc:"Something easy near the hotel — you'll be tired.", status:"walkin", distance:"On foot near the Kimpton"},
+    {label:"B", name:"Kabukicho Walk", address:"Kabukicho, Shinjuku City, Tokyo 160-0021, Japan", placeId:"ChIJNVyGTtiMGGARrO_-DeAYNAM", desc:"If anyone still has energy — Shinjuku's neon entertainment district.", status:"walkin", distance:"~10 min walk from the Kimpton"},
+    {label:"C", name:"Golden Gai (last chance)", address:"1-chome-1-6 Kabukicho, Shinjuku City, Tokyo 160-0021, Japan", placeId:"ChIJr7mGZdmMGGARjxoMFeHApXE", desc:"Bar-hopping if you haven't made it yet.", status:"walkin", distance:"~10 min walk from the Kimpton"},
+    {label:"D", name:"Ichiran Ramen (last chance)", address:"Peace Bldg. B1F, 3-chome-34-11 Shinjuku, Shinjuku City, Tokyo 160-0022, Japan", placeId:"ChIJ8QwFX9qMGGARVm0p0caIeTk", desc:"Solo-booth ramen, if you saved it for tonight.", hours:"Open 24 hrs", status:"walkin", distance:"~5 min walk from the Kimpton"},
+    {label:"E", name:"Yakatabune Dinner Cruise", address:"1-16-8 Kitashinagawa, Shinagawa City, Tokyo 140-0001, Japan", placeId:"ChIJLXQX5EKKGGAROouOnBTzYPI", desc:"Traditional lantern-lit party boat around Tokyo Bay with a multi-course dinner and free-flow drinks — a memorable way to close out Tokyo. Genuinely tight against a ~6pm return from Hakone and is a different side of town from Shinjuku — only realistic if you book a later slot and head straight there instead of back to the hotel first.", hours:"Boards 5–6:30pm", status:"book", distance:"~25-30 min from Shinjuku to Shinagawa"}
+  ]
+},
+{
+  id:10, date:"Sun · Jul 19", city:"transit", cityLabel:"Tokyo → Home",
+  planned:[
+    {time:"12:00 PM", title:"Transfer to Haneda", detail:"Toyota Hi-Ace, 30,000 JPY total (fits up to 9 people and 10 pieces of luggage — plenty of room for the group). Cancellation is tiered: 50% within 72 hrs, 80% within 48 hrs, 100% within 24 hrs of departure — a 25% surcharge applies for early-morning/late-evening pickups.", address:"Hanedakuko, Ota City, Tokyo 144-0041, Japan", placeId:"ChIJ45IxpAtkGGAR3_hG0anDMg0"},
+    {time:"3:15 PM", title:"Depart Tokyo (HND)", detail:"Delta DL294, record locator HV2GZE. Nonstop to Atlanta (ATL) · 12 hr 50 min · lands 3:05 PM the same day Atlanta time, crossing back over the date line.", address:"Hanedakuko, Ota City, Tokyo 144-0041, Japan", placeId:"ChIJ45IxpAtkGGAR3_hG0anDMg0"}
+  ],
+  freeNote:"Morning open before the 12pm transfer.",
+  options:[
+    {label:"A", name:"Shinjuku Gyoen — Quick Visit", address:"11 Naitomachi, Shinjuku City, Tokyo 160-0014, Japan", placeId:"ChIJPyOTG8KMGGARh_IXobWxHmo", desc:"One last walk before you have to pack it in.", hours:"Opens 9am", status:"walkin", distance:"~10 min walk from the Kimpton"},
+    {label:"B", name:"Last-Minute Shopping, Shinjuku Station", address:"3-chome-38-1 Shinjuku, Shinjuku City, Tokyo 160-0022, Japan", placeId:"ChIJH7qx1tCMGGAR1f2s7PGhMhw", desc:"Souvenirs and snacks for the flight, all within walking distance.", status:"walkin", distance:"On foot near the Kimpton"}
+  ]
+}
+];
+
+const CITY_LABEL = {kyoto:"KYOTO", osaka:"OSAKA", tokyo:"TOKYO", transit:"IN TRANSIT"};
+const STATUS_LABEL = {walkin:"WALK-IN", book:"BOOK AHEAD", urgent:"BOOK TONIGHT", permit:"SPECIAL REQ."};
+
+function render(){
+  const timeline = document.getElementById('timeline');
+  const jump = document.getElementById('jumpnav');
+  let tlHtml = '';
+  let jumpHtml = '';
+
+  DAYS.forEach(day => {
+    jumpHtml += `<a href="#day-${day.id}">${day.date.split(' · ')[1] || day.date}</a>`;
+
+    let plannedHtml = day.planned.map(p => {
+      const navBtn = (p.address && p.placeId)
+        ? `<a class="planned-nav" href="${mapsLink(p.title, p.address, p.placeId)}" target="_blank" rel="noopener">${NAV_SVG} NAVIGATE</a>`
+        : '';
+      return `
+      <div class="planned-item">
+        <span class="pbody">
+          <span class="ptitle">${p.title}</span>
+          <span class="pdetail">${p.detail}</span>
+          ${navBtn}
+        </span>
+      </div>`;
+    }).join('');
+
+    let optionsHtml = day.options.map(o => {
+      const link = mapsLink(o.name, o.address, o.placeId);
+      return `
+      <div class="option-card">
+        <div class="option-top">
+          <div class="option-label">${o.label}</div>
+          <p class="option-name">${o.name}</p>
+        </div>
+        <p class="option-desc">${o.desc}</p>
+        ${o.hours ? `<p class="option-hours"><span class="hlabel">HOURS</span>${o.hours}</p>` : ''}
+        <div class="option-meta">
+          <span class="status-chip ${o.status}">${STATUS_LABEL[o.status]}</span>
+          <span class="distance">${o.distance}</span>
+        </div>
+        <div class="option-footer">
+          <a class="navigate-btn" href="${link}" target="_blank" rel="noopener">${NAV_SVG} NAVIGATE</a>
+        </div>
+      </div>`;
+    }).join('');
+
+    tlHtml += `
+    <div class="day" id="day-${day.id}">
+      <div class="rail-col">
+        <div class="track"></div>
+        <div class="marker ${day.city}">${day.id}</div>
+      </div>
+      <div class="day-content">
+        <div class="day-head">
+          <h2 class="day-date display" style="text-transform:none;font-weight:800;">${day.date}</h2>
+          <span class="city-badge ${day.city} mono">${day.cityLabel.toUpperCase()}</span>
+        </div>
+        <div class="planned">${plannedHtml}</div>
+        <div class="free-note">${day.freeNote}</div>
+        ${day.options.length ? `<div class="options-grid">${optionsHtml}</div>` : ''}
+      </div>
+    </div>`;
+  });
+
+  timeline.innerHTML = tlHtml;
+  jump.innerHTML = jumpHtml;
+}
+render();
+</script>
+
+</body>
+</html>
